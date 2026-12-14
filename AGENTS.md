@@ -24,7 +24,7 @@ Never put secrets in logs, spans, or commits.
 - Use a focused GitHub issue with a plain title, motivation, and observable acceptance criteria. Use the [bug or feature form](.github/ISSUE_TEMPLATE/) where it fits. Work in a worktree under `.worktrees/` on `<type>/<issue>-<slug>`. Reuse an existing isolated worktree when available.
 - Use a conventional commit title and the matching [PR template](.github/PULL_REQUEST_TEMPLATE/). For example, select the fix template with `?template=fix.md` on GitHub or `gh pr create --template .github/PULL_REQUEST_TEMPLATE/fix.md`. Link the issue, report what you verified, and keep the worktree available through review.
 - Mark breaking changes in the PR title and the commit that introduces them. Put `!` immediately before the colon, as in `feat(config)!: rename a configuration key` or `fix!: reject ambiguous input`. Explain the impact and migration in the PR and the commit's `BREAKING CHANGE:` footer.
-- Before squash merging, check that the final commit retains the marked title and migration footer. Release tooling reads the commits on `main`.
+- Before squash merging, check that the final commit retains the marked title and migration footer. This keeps migration notes in the history on `main`.
 - Run the relevant checks below and request independent review by a fresh reviewer. Use [REVIEW.md](REVIEW.md) for review criteria. Address material findings and verify the fixes.
 - Wait for relevant CI checks. The maintainer approves the final changes and authorizes the merge. Prefer squash merges.
 - Propose a new agent or review rule when feedback has repeated across PRs and a reviewer can spot it from the diff. Remove rules that no longer serve that purpose.
