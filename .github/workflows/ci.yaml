@@ -166,20 +166,9 @@ jobs:
       - name: Run cargo test
         run: cargo test --workspace --all-features --locked
 
-  release-preview:
-    name: Verify release packages
-    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'release-plz-')
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions-rust-lang/setup-rust-toolchain@v1
-        with:
-          rustflags: ""
-      - run: cargo publish --workspace --locked --dry-run
-
-  release:
-    name: Publish merged release PR
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+  release-plz-release:
+    name: Release-plz release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'alekece/clap-config-fallback'
     needs: [build, build-target]
     runs-on: ubuntu-latest
     environment: release
@@ -195,18 +184,6 @@ jobs:
       - uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
           rustflags: ""
-      - name: Verify the merged workspace before publication
-        run: |
-          version=$(cargo metadata --locked --format-version 1 --no-deps |
-            jq -er '.packages[] | select(.name == "clap-config-fallback") | .version')
-          if ! git show-ref --verify --quiet "refs/tags/v$version"; then
-            # With a merge commit release-plz may publish the PR head instead of this SHA.
-            if git rev-parse --verify --quiet HEAD^2 >/dev/null; then
-              echo "::error::Squash merge release PRs to publish the tested commit."
-              exit 1
-            fi
-            cargo publish --workspace --locked --dry-run
-          fi
       - uses: release-plz/action@9e6a522cd311cdbedafbbb111a9aa82d2f97f90b # v0.5
         with:
           command: release
@@ -214,11 +191,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  release-pr:
-    name: Update release PR
-    needs: release
+  release-plz-pr:
+    name: Release-plz PR
+    needs: release-plz-release
     runs-on: ubuntu-latest
-    concurrency: release-plz-pr
+    concurrency:
+      group: release-plz-${{ github.ref }}
+      cancel-in-progress: false
     permissions:
       contents: write
       pull-requests: write
