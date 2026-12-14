@@ -119,3 +119,15 @@ cargo test --workspace --all-features --locked
 - When changing feature gates, also check the affected supported configurations, including the root library without default features and relevant individual format/derive combinations. Use library-only checks where integration tests or examples require `derive`; do not assume the full test suite runs with every feature disabled.
 - CI verifies the declared `rust-version` with `cargo msrv verify` (pinned to a version that reads the workspace-inherited value). Run `cargo msrv verify -- cargo check --workspace --all-targets --all-features --locked` for dependency or `rust-version` changes.
 - Preserve the existing cross-platform CI coverage. Do not replace it with a Linux-only local check or change CI configuration as incidental cleanup.
+
+## Releases
+
+Use the [release skill](.agents/skills/release/SKILL.md) for coordinated version bumps.
+As an exception to the usual branch naming rule, reserve same-repository branches named `release-plz-X.Y.Z` for release PRs.
+Merging one authorizes publication once the merged commit passes CI and the workspace dry-run.
+
+Before the first automated release, configure crates.io Trusted Publishing on both
+`clap-config-fallback` and `clap-config-fallback-derive` for this repository,
+workflow `ci.yaml` and GitHub environment `release`. Restrict that environment to main.
+For partial publication, rerun the failed job on the original commit. Check the registry
+and tag before attempting to recover a different commit.
