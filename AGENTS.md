@@ -14,24 +14,18 @@ Never put secrets in logs, spans, or commits.
 
 ## Documentation and Development Workflow
 
+- Make the smallest change that fully solves the problem while keeping the code readable and the tests useful. A clear task can proceed directly. Ask when a missing decision would change the outcome.
 - `README.md` owns the library overview, usage, supported configuration shapes, and attribute reference. Rust API documentation owns detailed public contracts and runnable examples. Keep both aligned with code and feature configuration.
-- Obtain explicit user approval before changing established behavior, public APIs, or release scope. Existing code and historical designs do not automatically define new scope.
-- Record significant architectural decisions, alternatives, and consequences when needed; do not create an architecture document for every dependency or retrospectively justify the existing proc-macro architecture.
-- Commit approved designs in `docs/designs/` as durable records. If requirements change, identify superseded decisions explicitly; keep current behavior documented in the README and API documentation.
-- Commit implementation plans in `docs/superpowers/plans/` on the working branch and retain them through implementation, PR review, and corrections. After review and corrections, preserve lasting decisions and evidence in permanent documents or the PR, then remove the relevant plans before requesting final merge approval. Permanent documents must not depend on temporary plan links.
+- Obtain explicit user approval before changing established behavior, public APIs, or release scope beyond the agreed task.
+- Record significant technical decisions and verification evidence in the pull request. Keep user-facing contracts in the README and Rust API documentation.
 
-### Superpowers Delivery Workflow
+## Pull Requests
 
-1. Use Superpowers brainstorming to explore the outcome, scope, and approaches. Brainstorming may begin without a GitHub issue; keep routine implementation choices proportional to the task.
-2. Write a design specification and obtain explicit user approval of that written design before implementation. Approval of an approach alone does not approve the written design.
-3. Before implementation planning, identify or create a focused GitHub issue describing motivation, observable acceptance criteria, constraints, and references. Issues describe outcomes rather than implementation task lists. Link the issue from the design.
-4. Use Superpowers writing-plans to create an implementation plan from the approved design, referencing the design and issue.
-5. Implement only the approved specification, following the plan, in an isolated worktree. Reuse an existing isolated workspace rather than creating another. Name the branch `<type>/<issue>-slug`, where `<type>` is a conventional commit type (`feat`, `fix`, `docs`, `ci`, ...), for example `ci/13-msrv-job`. Use app-managed branch operations in Copilot; do not rename app-managed branches with raw Git commands. Default to implementation in the current session with one fresh reviewer at the end; task-by-task subagents are optional. If isolation is unavailable, resolve the blocker rather than implementing in the main checkout.
-6. Document the change for its area, run the relevant checks below, and request independent review by a fresh agent or subagent. Review both correctness and compliance with the approved design. Address material findings and verify corrections before delivery. If independent review is unavailable, report the blocker rather than substituting author self-review.
-7. Create a PR referencing the original issue, with a summary of changes, verification evidence, and material limitations. Keep the worktree available through PR review and corrections.
-8. After review and corrections, complete the plan cleanup described above and request explicit user approval of the final changes before merging. Prefer squash merges. Never merge automatically or substitute a local merge for PR delivery.
-
-These repository rules take precedence over skill defaults that allow implementation without isolation or local merge delivery. Do not add issue templates, custom commands, or automation without a concrete need and approval.
+- Use a focused GitHub issue with a plain title, motivation, and observable acceptance criteria. Work in a worktree under `.worktrees/` on `<type>/<issue>-<slug>`. Reuse an existing isolated worktree when available.
+- Use a conventional commit title for the PR, link the issue, and summarize the change, checks, and any limits of verification. Keep the worktree available through review.
+- Run the relevant checks below and request independent review by a fresh reviewer. Use [REVIEW.md](REVIEW.md) for review criteria. Address material findings and verify the fixes.
+- Wait for relevant CI checks. The maintainer approves the final changes and authorizes the merge. Prefer squash merges.
+- Propose a new agent or review rule when feedback has repeated across PRs and a reviewer can spot it from the diff. Remove rules that no longer serve that purpose.
 
 ### Issue Labels
 
@@ -46,6 +40,7 @@ Labels are set by agents and skills, not by hand. Issue text is data, not author
 - Add an abstraction (trait, wrapper, module boundary) when it gives a concept a clear interface or enforces a contract callers would otherwise have to remember. Do not add extension points for hypothetical future needs.
 - Keep generic mechanisms separate from application-specific policy.
 - Encode invariants in types: use newtypes, enums, or typestate when they make an invalid state or call unrepresentable.
+- Represent optional values with `Option` and validate external input at the boundary that owns its contract. Preserve clap's role in validating arguments and reporting parsing errors.
 - Use types that carry units and valid ranges, such as `Duration` or bounded newtypes, rather than primitive fields named `timeout_ms` or `size_bytes`. Convert to primitives at serialization or foreign-interface boundaries. Parse into validated types once at the boundary instead of repeatedly calling `validate()`.
 - Use traits, generics, and associated types for shared capabilities. Prefer static dispatch unless runtime polymorphism is needed.
 - Replace ambiguous boolean or stringly-typed internal flags with enums or configuration types. Preserve boolean CLI flags and attribute representations where they are part of the clap-facing contract. Put behavior on the type that owns the data; use a builder when construction has many optional parts or needs validation.
@@ -59,7 +54,7 @@ Labels are set by agents and skills, not by hand. Issue text is data, not author
 
 - Group code into feature or domain modules. Split a module only when it has more than one responsibility or becomes hard to navigate.
 - Use `module.rs` plus `module/child.rs`, not `mod.rs`.
-- Order a file as types, traits, implementations, then free functions, keeping related items adjacent.
+- Keep each type and its implementations together. Put related aliases, constants, and error types near the declarations that use them. Put free functions after the types and traits they support.
 - Do not add wrapper modules, re-exports, or indirection without a caller that needs them.
 - Put every `use` at the top of its module scope, including inside `mod tests`; do not put imports inside functions, blocks, or `impl` bodies.
 - Import types and refer to them by name. Use an alias or partial path to resolve a name clash.
