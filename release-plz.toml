@@ -1,0 +1,13 @@
+[workspace]
+release_always = false
+git_tag_name = "v{{ version }}"
+
+[[package]]
+name = "clap-config-fallback"
+changelog_include = ["clap-config-fallback-derive"]
+
+[[package]]
+name = "clap-config-fallback-derive"
+changelog_update = false
+git_tag_enable = false
+git_release_enable = false
