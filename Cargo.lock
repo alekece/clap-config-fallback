@@ -109,7 +109,7 @@ dependencies = [
 
 [[package]]
 name = "clap-config-fallback"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "assert_matches",
  "clap",
@@ -126,7 +126,7 @@ dependencies = [
 
 [[package]]
 name = "clap-config-fallback-derive"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "darling",
  "derive_more",
