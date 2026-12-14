@@ -122,16 +122,14 @@ cargo test --workspace --all-features --locked
 
 ## Releases
 
-Run `release-plz update` with `cargo-semver-checks` installed to determine the minimum bump.
-Review breaking changes since the last tag. For a requested version or a minor bump
-(the default for a release request), use `release-plz set-version X.Y.Z` if needed.
-Check both crates, the derive dependency, Cargo.lock and the README installation range.
-Run `cargo publish --workspace --locked --dry-run` on the clean release commit before opening the PR.
-As an exception to the usual branch naming rule, reserve same-repository branches named `release-plz-X.Y.Z` for release PRs.
-Merging one authorizes publication once the merged commit passes CI and the workspace dry-run.
+After CI passes on main, release-plz checks for a merged release PR and then
+creates or updates the next release PR when there are publishable changes.
+Reserve the `release-plz-` branch prefix for that automation. Review the shared version,
+changelog, derive dependency and README installation range. Check the workspace dry-run
+and squash merge the release PR when ready to publish. The library owns the shared tag
+and GitHub release. The derive crate publishes first.
 
-Before the first automated release, configure crates.io Trusted Publishing on both
-`clap-config-fallback` and `clap-config-fallback-derive` for this repository,
-workflow `ci.yaml` and GitHub environment `release`. Restrict that environment to main.
-For partial publication, rerun the failed job on the original commit. Check the registry
-and tag before attempting to recover a different commit.
+Enable GitHub Actions to create pull requests in the repository workflow settings.
+Approve workflow runs on bot-created PRs when GitHub requests it. Configure crates.io
+Trusted Publishing for both crates using this repository, workflow `ci.yaml` and
+the `release` environment restricted to main.

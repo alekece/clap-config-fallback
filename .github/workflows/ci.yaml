@@ -177,61 +177,65 @@ jobs:
           rustflags: ""
       - run: cargo publish --workspace --locked --dry-run
 
-  release-candidate:
-    name: Identify release PR
+  release:
+    name: Publish merged release PR
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [build, build-target]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      version: ${{ steps.candidate.outputs.version }}
-    steps:
-      - id: candidate
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          branch=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '
-            .[] | select(.merged_at and .base.ref == "main" and
-              .merge_commit_sha == env.GITHUB_SHA and .head.repo.full_name == env.GITHUB_REPOSITORY)
-            | .head.ref')
-          if [[ "$branch" =~ ^release-plz-([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
-            echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
-          fi
-
-  publish:
-    needs: release-candidate
-    if: needs.release-candidate.outputs.version != ''
     runs-on: ubuntu-latest
     environment: release
     permissions:
       contents: write
+      pull-requests: read
       id-token: write
-    env:
-      VERSION: ${{ needs.release-candidate.outputs.version }}
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
           rustflags: ""
-      - name: Verify the release commit and both packages
+      - name: Verify the merged workspace before publication
         run: |
-          cargo metadata --format-version 1 --no-deps --locked | jq -e --arg v "$VERSION" '
-            [.packages[] | select(.publish != [])] |
-            (map(.name) | sort) == ["clap-config-fallback", "clap-config-fallback-derive"] and
-            all(.version == $v)'
-          if git rev-parse --verify "refs/tags/v$VERSION" >/dev/null 2>&1; then
-            test "$(git rev-list -1 "v$VERSION")" = "$GITHUB_SHA"
+          version=$(cargo metadata --locked --format-version 1 --no-deps |
+            jq -er '.packages[] | select(.name == "clap-config-fallback") | .version')
+          if ! git show-ref --verify --quiet "refs/tags/v$version"; then
+            # With a merge commit release-plz may publish the PR head instead of this SHA.
+            if git rev-parse --verify --quiet HEAD^2 >/dev/null; then
+              echo "::error::Squash merge release PRs to publish the tested commit."
+              exit 1
+            fi
+            cargo publish --workspace --locked --dry-run
           fi
-          cargo publish --workspace --locked --dry-run
-          cargo package --workspace --exclude no-serde-check --locked --no-verify
-      - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1
-        id: auth
-      - name: Publish missing packages and tag the verified commit
+      - uses: release-plz/action@9e6a522cd311cdbedafbbb111a9aa82d2f97f90b # v0.5
+        with:
+          command: release
+          version: "0.5.0"
         env:
-          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
-        run: |
-          bash .github/scripts/publish.sh
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  release-pr:
+    name: Update release PR
+    needs: release
+    runs-on: ubuntu-latest
+    concurrency: release-plz-pr
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          rustflags: ""
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-semver-checks
+      - uses: release-plz/action@9e6a522cd311cdbedafbbb111a9aa82d2f97f90b # v0.5
+        with:
+          command: release-pr
+          version: "0.5.0"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
