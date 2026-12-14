@@ -1,0 +1,32 @@
+name: Feature
+description: Request a change with a concrete way to verify it.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Feature goal
+      description: What should a library caller or CLI user be able to do, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: State what must be true when the change is complete.
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Verification scenario
+      description: List steps someone could take to try the change. Include example Rust code, command-line arguments, or configuration when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Observable expected result
+      description: What should a user or test see after those steps?
+    validations:
+      required: true

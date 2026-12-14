@@ -1,0 +1,32 @@
+name: Bug
+description: Report a problem and explain how to tell when it is fixed.
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Observed behavior
+      description: What went wrong? Include relevant crate versions, features, or platform details.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: State what must be true for this bug to be fixed.
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Verification scenario
+      description: List the steps that reproduce the problem. Include a minimal Rust example, command line, or configuration when relevant. Remove credentials and other secrets.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Observable expected result
+      description: After those steps, what result or diagnostic should the caller see?
+    validations:
+      required: true

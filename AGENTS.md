@@ -21,8 +21,8 @@ Never put secrets in logs, spans, or commits.
 
 ## Pull Requests
 
-- Use a focused GitHub issue with a plain title, motivation, and observable acceptance criteria. Work in a worktree under `.worktrees/` on `<type>/<issue>-<slug>`. Reuse an existing isolated worktree when available.
-- Use a conventional commit title for the PR, link the issue, and summarize the change, checks, and any limits of verification. Keep the worktree available through review.
+- Use a focused GitHub issue with a plain title, motivation, and observable acceptance criteria. Use the [bug or feature form](.github/ISSUE_TEMPLATE/) where it fits. Work in a worktree under `.worktrees/` on `<type>/<issue>-<slug>`. Reuse an existing isolated worktree when available.
+- Use a conventional commit title and the matching [PR template](.github/PULL_REQUEST_TEMPLATE/). For example, select the fix template with `?template=fix.md` on GitHub or `gh pr create --template .github/PULL_REQUEST_TEMPLATE/fix.md`. Link the issue, report what you verified, and keep the worktree available through review.
 - Run the relevant checks below and request independent review by a fresh reviewer. Use [REVIEW.md](REVIEW.md) for review criteria. Address material findings and verify the fixes.
 - Wait for relevant CI checks. The maintainer approves the final changes and authorizes the merge. Prefer squash merges.
 - Propose a new agent or review rule when feedback has repeated across PRs and a reviewer can spot it from the diff. Remove rules that no longer serve that purpose.
