@@ -122,7 +122,11 @@ cargo test --workspace --all-features --locked
 
 ## Releases
 
-Use the [release skill](.agents/skills/release/SKILL.md) for coordinated version bumps.
+Run `release-plz update` with `cargo-semver-checks` installed to determine the minimum bump.
+Review breaking changes since the last tag. For a requested version or a minor bump
+(the default for a release request), use `release-plz set-version X.Y.Z` if needed.
+Check both crates, the derive dependency, Cargo.lock and the README installation range.
+Run `cargo publish --workspace --locked --dry-run` on the clean release commit before opening the PR.
 As an exception to the usual branch naming rule, reserve same-repository branches named `release-plz-X.Y.Z` for release PRs.
 Merging one authorizes publication once the merged commit passes CI and the workspace dry-run.
 
