@@ -7,6 +7,16 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
 jobs:
   lint:
     name: Lints
@@ -25,10 +35,10 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Run cargo check
-        run: cargo check --all-targets --all-features
+        run: cargo check --workspace --all-targets --all-features --locked
 
       - name: Run cargo clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 
   deny:
     name: Deny
@@ -43,10 +53,13 @@ jobs:
           rustflags: ""
 
       - name: Install cargo-deny
-        run: cargo install cargo-deny --locked
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny@0.22.0
+          fallback: none
 
       - name: Run cargo deny
-        run: cargo deny check
+        run: cargo deny --locked check
 
   msrv:
     name: MSRV
@@ -121,10 +134,10 @@ jobs:
           rustflags: ""
 
       - name: Run cargo build
-        run: cargo build --all-features
+        run: cargo build --workspace --all-features --locked
 
       - name: Run cargo test
-        run: cargo test --all-features
+        run: cargo test --workspace --all-features --locked
 
   build-target:
     name: Build on ${{ matrix.name }}
@@ -148,7 +161,7 @@ jobs:
           rustflags: ""
 
       - name: Run cargo build
-        run: cargo build --all-features
+        run: cargo build --workspace --all-features --locked
 
       - name: Run cargo test
-        run: cargo test --all-features
+        run: cargo test --workspace --all-features --locked
