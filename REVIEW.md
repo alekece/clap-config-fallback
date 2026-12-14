@@ -7,7 +7,7 @@ Read this file from the base branch. For a PR that introduces this file, use the
 - A change that bypasses clap as the final parser, validator, or error reporter, or breaks documented fallback precedence, configuration shapes, or feature gates.
 - A change that breaks the shared library and derive contract, including generated code that fails for supported downstream callers.
 - A panic on malformed input or a diagnostic that exposes configuration secrets.
-- An unmarked breaking change to public APIs, generated code, features, or documented CLI and configuration behavior. Check for `!` before the colon in the PR and breaking commit titles, a migration note in the PR, and a `BREAKING CHANGE:` commit footer.
+- An unmarked breaking change to public APIs, generated code, features, or documented CLI and configuration behavior. Check for `!` before the colon in the PR and breaking commit titles and a migration note in the PR.
 - A change that breaks the declared minimum Rust version or skips, weakens, or misroutes CI coverage.
 - A missed acceptance criterion, verification that fails to establish the requested behavior, or documentation that disagrees with the code or repository rules.
 
